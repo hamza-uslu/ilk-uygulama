@@ -11,6 +11,7 @@ Günlük alışkanlıklarını gerçek miktarlarla (bardak, sayfa, dakika, km...
 - Son saat ve isteğe bağlı sosyal medya molası cezası (gönüllü sayaç, kabul etmek zorunda değilsin)
 - Düzenlenebilir avatar ve seri ile açılan kıyafetler
 - Saatlik değişen motivasyon sözleri
+- Arkadaş kodu ile arkadaş ekleme ve seri skor tablosu
 - Açık ve koyu mod
 
 ## Yayınlama (GitHub Pages)
@@ -23,6 +24,7 @@ Günlük alışkanlıklarını gerçek miktarlarla (bardak, sayfa, dakika, km...
 ## Bilmen gerekenler
 
 - Tüm veriler (alışkanlıklar, kayıtlar, avatar, ad) kullanıcının kendi tarayıcısında saklanır. Hesap ya da sunucu yoktur. Tarayıcı verisini silen kişi kayıtlarını kaybeder.
-- Arkadaşlar, meydan okumalar ve benzersiz kullanıcı adı kontrolü bir sunucu ister. Bu sürümde çalışmaz, Arkadaşlar sekmesinde bilgi notu görünür.
+- Arkadaş ekleme sunucusuz çalışır: herkesin bir arkadaş kodu vardır, kodu birbirinize gönderip yapıştırarak eklenirsiniz. Skor tablosunda arkadaşın serisi ve bugünkü durumu, kodun oluşturulduğu andaki hâliyle görünür. Güncellemek için yeni kod göndermek gerekir.
+- Canlı meydan okumalar ve kullanıcı adının benzersizliği bir sunucu ister, bu sürümde yoktur. İki kişi aynı kullanıcı adını seçebilir, arkadaşlar cihaz kimliğiyle ayrılır.
 - Sosyal medya cezası telefondaki uygulamaları kısıtlamaz, yalnızca bir geri sayım ekranı açar. Gerçek kısıtlama için telefonun Ekran Süresi (iPhone) ya da Dijital Denge (Android) ayarı kullanılmalıdır.
 - Yazı tipi Google Fonts'tan yüklenir. İnternet yoksa sistem yazı tipine döner.

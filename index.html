@@ -474,7 +474,7 @@ async function renderSocialOld(){
  document.getElementById("sdyn").innerHTML=h;
 }
 async function initSocial(){
- const note=t=>{document.getElementById("sdyn").innerHTML='<p class="empty">'+t+'</p>';document.getElementById("fs").parentNode.hidden=true};
+ const note=t=>{localFriends()};
  try{US=await window.claude.use("user");DB=await window.claude.use("db")}catch(e){}
  if(!US||!DB){DB=null;return note("Arkadaşlık, bu sayfayı Claude hesabıyla açan ve katılımcı olarak davet edilen kişileryle çalışır. Bu görünümde kullanılamıyor.")}
  me=await US.id();if(!me){DB=null;return note("Arkadaşlık için Claude hesabınla giriş yapmış olman gerekir.")}
@@ -546,7 +546,7 @@ const SK=["#FFDCB8","#F5C28F","#E0A06A","#C27B4E","#8D5A38","#5C3B24"],HC=["#2B1
 const CNT={sk:6,hs:5,hc:6,ey:3,ou:5,oc:6,ac:6,bg:6},NEED={ou:[0,0,3,7,14],ac:[0,0,3,5,7,14]};
 const NAMES={hs:["Kısa","Uzun","Kıvırcık","Topuz","Dazlak"],ey:["Gülümseyen","Göz kırpan","Şaşkın"],ou:["Tişört","Hoodie","Takım","Forma","Kahraman"],ac:["Yok","Gözlük","Güneş gözlüğü","Kulaklık","Şapka","Taç"]};
 const CATS=[["sk","Ten"],["hs","Saç"],["hc","Saç rengi"],["ey","Yüz"],["ou","Kıyafet"],["oc","Kıyafet rengi"],["ac","Aksesuar"],["bg","Arka plan"]];
-let av=null,tmp=null,aedCat="ou",PRF={},myUn="";
+let av=null,tmp=null,aedCat="ou",PRF={},myUn="",LFON=false,LF=[];
 try{myUn=localStorage.getItem(UNK)||""}catch(e){}
 function A(){
  if(!av){try{av=JSON.parse(localStorage.getItem(AVK)||"null")}catch(e){}}
@@ -603,6 +603,7 @@ function renderMe(){
  document.getElementById("mav").innerHTML=avSvg(A(),72);
  document.getElementById("mun").textContent=myUn?"@"+myUn:"Kullanıcı adı seç";
  const i=document.getElementById("uni");if(document.activeElement!==i)i.value=myUn;
+ if(LFON&&!DB)renderLF();
 }
 async function claimUn(raw){
  const u=String(raw).trim().toLowerCase().replace(/^@/,"");
@@ -654,11 +655,56 @@ document.getElementById("pset").addEventListener("click",e=>{
  penOn=b.dataset.ps==="1";try{localStorage.setItem(PENK,penOn?"1":"0")}catch(x){}
  const cb=PS_CB;PS_CB=null;if(cb)cb();else render();
 });
+const LFK="aliskanlik-fr-v1",IDK="aliskanlik-id-v1";
+function devId(){let x=null;try{x=localStorage.getItem(IDK)}catch(e){}if(!x){x=Math.random().toString(36).slice(2,10);try{localStorage.setItem(IDK,x)}catch(e){}}return x}
+function curS(){let b=0;habits.forEach(h=>{b=Math.max(b,streak(h))});return b}
+function saveLF(){try{localStorage.setItem(LFK,JSON.stringify(LF))}catch(e){}}
+function myCode(){const t=key(new Date()),o={i:devId(),u:String(myUn||user||"Sen").slice(0,20),a:A(),s:curS(),d:t,n:habits.filter(h=>isDone(h,t)).length,m:habits.length};return "AT1."+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function addFriend(raw){
+ try{
+  const o=JSON.parse(decodeURIComponent(escape(atob(String(raw).trim().replace(/^AT1\./,"")))));
+  if(!o||!o.i||!o.u)throw 0;
+  if(String(o.i)===devId())return "Bu senin kendi kodun.";
+  const f={i:String(o.i).slice(0,20),u:String(o.u).slice(0,20),a:o.a&&typeof o.a==="object"?o.a:{},s:+o.s||0,n:+o.n||0,m:+o.m||0,d:String(o.d||"").slice(0,10)};
+  const k=LF.findIndex(x=>x.i===f.i);if(k>=0)LF[k]=f;else LF.push(f);
+  saveLF();return "";
+ }catch(e){return "Kod geçersiz. Arkadaşının gönderdiği kodu eksiksiz yapıştır."}
+}
+function renderLF(){
+ const t=key(new Date()),mine={i:"me",me:1,u:myUn||user||"Sen",a:A(),s:curS(),n:habits.filter(h=>isDone(h,t)).length,m:habits.length,d:t};
+ const rows=[mine].concat(LF).sort((x,y)=>y.s-x.s),med=["🥇","🥈","🥉"];
+ let h='<div class="card"><b>Arkadaş kodun</b><div class="meta">Kodu arkadaşına gönder, o da aşağıya yapıştırıp seni eklesin. Seri ve bugünkü durumun, kodu oluşturduğun andaki hâliyle görünür. Güncellemek için yeni kodu gönder.</div><input type="text" id="mycode" readonly value="'+esc(myCode())+'" aria-label="Arkadaş kodun" style="margin:10px 0;width:100%"><button class="go" data-lf="cpy">Kodu kopyala</button><div class="meta" id="cmsg"></div></div>';
+ h+='<div class="card"><b>Arkadaş ekle</b><input type="text" id="fcode" placeholder="Arkadaşının kodunu buraya yapıştır" aria-label="Arkadaş kodu" style="margin:10px 0;width:100%"><button class="go" data-lf="add">Ekle</button><div class="meta" id="fmsg"></div></div>';
+ h+='<h3 class="sec">Skor tablosu</h3>'+rows.map((r,i)=>'<div class="card req">'+avSvg(r.a,44)+'<div class="grow"><b>'+(med[i]||(i+1)+".")+' @'+esc(r.u)+(r.me?" (Sen)":"")+'</b><div class="meta">Bugün '+(+r.n||0)+'/'+(+r.m||0)+(r.me?"":", güncelleme "+esc(r.d))+'</div></div><div class="big">🔥 '+(+r.s||0)+'</div>'+(r.me?'':'<button class="del" data-lf="del" data-id="'+esc(r.i)+'">Çıkar</button>')+'</div>').join("");
+ if(!LF.length)h+='<div class="card empty2">Henüz arkadaşın yok. Kodunu gönder, onun kodunu yapıştır.</div>';
+ document.getElementById("sdyn").innerHTML=h;
+}
+function localFriends(){
+ LFON=true;
+ try{LF=JSON.parse(localStorage.getItem(LFK)||"[]")}catch(e){LF=[]}
+ document.getElementById("fs").parentNode.hidden=true;
+ document.getElementById("fres").innerHTML="";
+ document.getElementById("mmsg").textContent="Kullanıcı adın arkadaş kodunda görünür.";
+ renderLF();
+}
+document.getElementById("social").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-lf]");if(!b||!LFON||DB)return;
+ const a=b.dataset.lf;
+ if(a==="cpy"){
+  const i=document.getElementById("mycode"),m=document.getElementById("cmsg");i.focus();i.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(x){}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(()=>{m.textContent="Kopyalandı ✓"}).catch(()=>{m.textContent=ok?"Kopyalandı ✓":"Kod seçildi, kopyalayıp gönder."});
+  else m.textContent=ok?"Kopyalandı ✓":"Kod seçildi, kopyalayıp gönder.";
+ }else if(a==="add"){
+  const m=addFriend(document.getElementById("fcode").value);renderLF();document.getElementById("fmsg").textContent=m||"Arkadaş eklendi ✓";
+ }else if(a==="del"){LF=LF.filter(x=>x.i!==b.dataset.id);saveLF();renderLF()}
+});
 function confetti(){const c=["#FFD43B","#FF7A1A","#E8368F","#0E9F6E","#3D5AFE","#8A4DFF"];for(let i=0;i<28;i++){const s=document.createElement("span");s.className="cf";s.style.left=Math.random()*100+"vw";s.style.background=c[i%c.length];s.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2500)}}
 document.querySelector(".tabbar").addEventListener("click",e=>{
  const b=e.target.closest("button[data-tab]");if(!b)return;
  document.querySelectorAll(".tab").forEach(t=>t.hidden=t.id!==b.dataset.tab);
  document.querySelectorAll(".tabbar button").forEach(x=>x.classList.toggle("on",x===b));
+ if(b.dataset.tab==="t-friends"&&LFON&&!DB)renderLF();
  window.scrollTo(0,0);
 });
 async function renderSocial(){
